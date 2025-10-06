@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glossary Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .glossary-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .glossary-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .search-results-container {
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="container mx-auto p-4 sm:p-6 md:p-8">
+        
+        <!-- Selection Screen -->
+        <div id="selectionScreen">
+            <header class="text-center mb-10">
+                <h1 class="text-3xl sm:text-4xl font-bold text-gray-900">Glossary Hub</h1>
+                <p class="mt-2 text-gray-600 max-w-2xl mx-auto">Select a glossary to begin your search.</p>
+            </header>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+                <!-- VET Glossary Card -->
+                <button data-glossary="vet" class="glossary-card text-left bg-white p-6 rounded-2xl shadow-lg border border-gray-200 flex flex-col items-center">
+                    <div class="text-4xl mb-4">🎓</div>
+                    <h2 class="text-xl font-bold text-gray-900">VET Glossary</h2>
+                    <p class="text-gray-600 mt-1 text-center">Definitions of key terms and acronyms used in the Vocational Education and Training sector.</p>
+                </button>
+                <!-- First Nations Glossary Card -->
+                <button data-glossary="firstNations" class="glossary-card text-left bg-white p-6 rounded-2xl shadow-lg border border-gray-200 flex flex-col items-center">
+                    <div class="text-4xl mb-4">🤝</div>
+                    <h2 class="text-xl font-bold text-gray-900">First Nations Engagement</h2>
+                    <p class="text-gray-600 mt-1 text-center">Glossary of terms for respectful and meaningful engagement with First Nations peoples.</p>
+                </button>
+                <!-- Electrotechnology Glossary Card -->
+                <button data-glossary="electrotech" class="glossary-card text-left bg-white p-6 rounded-2xl shadow-lg border border-gray-200 flex flex-col items-center">
+                    <div class="text-4xl mb-4">⚡</div>
+                    <h2 class="text-xl font-bold text-gray-900">Electrotechnology Verbs</h2>
+                    <p class="text-gray-600 mt-1 text-center">A comprehensive guide to UEE glossary verbs and their application across AQF levels.</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- Glossary View Screen -->
+        <div id="glossaryScreen" class="hidden">
+            <header class="flex items-center mb-6">
+                <button id="backBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg mr-4">
+                    &larr; Back
+                </button>
+                <h1 id="glossaryTitle" class="text-2xl sm:text-3xl font-bold text-gray-900"></h1>
+            </header>
+
+            <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
+                <!-- Search and Filter Controls -->
+                <div class="mb-4">
+                    <input type="search" id="searchInput" placeholder="Type to search for a term..." class="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div id="azFilter" class="mb-6 flex flex-wrap justify-center gap-1">
+                    <!-- A-Z buttons will be generated here -->
+                </div>
+
+                <!-- Results -->
+                <div class="search-results-container">
+                     <dl id="resultsList" class="divide-y divide-gray-200"></dl>
+                     <p id="noResults" class="text-center text-gray-500 py-8 hidden">No results found.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const glossaryData = {
+        vet: {
+            title: "VET Glossary",
+            terms: {
+                "Accreditation": "The formal recognition of a course by the VET regulator.",
+                "Apprenticeship": "A system of training a new generation of practitioners of a trade or profession with on-the-job training and often some accompanying study.",
+                "AQF (Australian Qualifications Framework)": "The national policy for regulated qualifications in Australian education and training.",
+                "ASQA (Australian Skills Quality Authority)": "The national regulator for Australia's vocational education and training (VET) sector.",
+                "Assessment": "The process of collecting evidence and making judgements on whether competency has been achieved.",
+                "Auspicing": "An arrangement where a non-RTO pays a fee to an RTO to have that RTO issue a qualification or statement of attainment in its name and under its registration.",
+                "AVETMISS (Australian Vocational Education and Training Management Information Statistical Standard)": "A national data standard that ensures the consistency and accuracy of VET information.",
+                "Competency": "The consistent application of knowledge and skill to the standard of performance required in the workplace.",
+                "Credit transfer": "A process that provides students with agreed and consistent credit outcomes for components of a qualification based on identified equivalence in content and learning outcomes between matched qualifications.",
+                "Foundation skills": "The language, literacy, numeracy and employability skills that are the foundation for participation in the modern workplace and contemporary life.",
+                "Lifelong learning": "The ongoing, voluntary, and self-motivated pursuit of knowledge for either personal or professional reasons.",
+                "Micro-credentials": "A certification of assessed learning that is additional, alternative, complementary to or a component part of a formal qualification.",
+                "Mutual recognition": "The recognition by each state and territory of regulatory standards for occupations and goods in other states and territories.",
+                "National Register of VET": "The authoritative source of information on training packages, qualifications, accredited courses, units of competency, skill sets and registered training organisations (RTOs).",
+                "Qualification": "Formal certification, issued by a relevant approved body, in recognition that a person has achieved learning outcomes or competencies relevant to identified individual, professional, industry or community needs.",
+                "Recognition of prior learning (RPL)": "An assessment process that involves assessment of an individual's relevant prior learning to determine the credit outcomes of an individual application for credit.",
+                "Registered training organisation (RTO)": "A training organisation registered by a VET regulator to deliver VET services.",
+                "Scope of registration": "The training products that an RTO is approved to deliver.",
+                "Skill set": "A single unit of competency or a combination of units of competency from a training package which link to a licensing or regulatory requirement, or a defined industry need.",
+                "Statement of attainment": "A statement issued to a person confirming that the person has satisfied the requirements of the unit/s of competency or accredited short course specified in the statement.",
+                "Training package": "A set of nationally endorsed standards and qualifications for recognising and assessing people's skills in a specific industry, industry sector or enterprise.",
+                "Unit of competency": "The specification of the standards of performance required in the workplace.",
+                "VET (Vocational Education and Training)": "Education and training for work which aims to equip people with the knowledge, skills and/or competencies required for particular occupations and employment."
+            }
+        },
+        firstNations: {
+            title: "First Nations Engagement Glossary",
+            terms: {
+                "Acknowledgement of Country": "Can be performed by anyone to acknowledge the Traditional Owners of the Country they are on.",
+                "Caring for Country": "A holistic and sustainable management of the land, water, natural resources, and ecosystems by Indigenous communities.",
+                "Community Ownership": "The state in which community members collectively own and control assets through partnerships, equity stakes or co-ownership.",
+                "Country": "The ancestral lands, waters, and natural features of Indigenous groups, holding deep cultural and spiritual significance.",
+                "Cultural Heritage": "The physical and intangible aspects of a culture, including artifacts, languages, stories, rituals, and traditions.",
+                "Custodians": "Individuals entrusted with the responsibility of safeguarding and protecting specific cultural, natural, or sacred sites.",
+                "Elders": "Respected individuals in Indigenous communities who hold significant knowledge, wisdom, and authority.",
+                "First Nations": "A term used to refer to the Aboriginal and Torres Strait Islander peoples of Australia.",
+                "Indigenous Knowledge": "Local knowledge systems, practices, and wisdom passed down through generations.",
+                "Leading Practice": "Recommendations that position companies for genuine partnerships and more meaningful engagement with First Nations communities.",
+                "Minimum Practice": "Recommendations for companies in the early stages of improving their First Nations engagement.",
+                "Reconciliation": "The process of strengthening relationships between Indigenous peoples and non-Indigenous populations.",
+                "Self-Determination": "The right of Indigenous peoples to make decisions about their own political, economic, social, and cultural development.",
+                "Sovereignty": "The inherent right of Indigenous peoples to govern themselves and their territories.",
+                "Traditional Owners": "An Aboriginal or Torres Strait Islander person or group recognised as having a traditional connection to an area of land or water.",
+                "Welcome to Country": "A traditional First Nations ceremony performed by Traditional Custodians to welcome visitors to their land."
+            }
+        },
+        electrotech: {
+            title: "Electrotechnology Verb Glossary",
+            terms: {
+                "Analyse": "Break down into parts to understand structure or relationships. Involves dissecting complex information, comparing elements, and drawing conclusions.",
+                "Assess": "To evaluate or appraise something (e.g. risk, performance, condition) using evidence, tools, or criteria to inform decisions or actions.",
+                "Assemble": "Combine parts to form a complete unit.",
+                "Configure": "Adjust settings or parameters of equipment or software to meet specific operational requirements.",
+                "Define": "Give a clear and concise meaning of a term, concept, or capability.",
+                "Demonstrate": "To perform or display a task, technique, or behaviour in a real or simulated environment, showing that it can be done safely, correctly, and consistently.",
+                "Describe": "Give an account in words of (someone or something), including all the relevant characteristics, qualities, or events.",
+                "Explain": "Make something clear by describing it in more detail or revealing relevant facts or ideas.",
+                "Fault Find": "Detect and isolate faults using diagnostic methods.",
+                "Install": "Set up, connect, or fit equipment or systems according to specifications and known procedures.",
+                "Maintain": "Perform routine actions to keep equipment or systems in good working order.",
+                "Repair": "Rectify a fault or restore equipment to operational condition by replacing or fixing components."
+            }
+        }
+    };
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        const selectionScreen = document.getElementById('selectionScreen');
+        const glossaryScreen = document.getElementById('glossaryScreen');
+        const glossaryTitle = document.getElementById('glossaryTitle');
+        const backBtn = document.getElementById('backBtn');
+        const searchInput = document.getElementById('searchInput');
+        const azFilter = document.getElementById('azFilter');
+        const resultsList = document.getElementById('resultsList');
+        const noResults = document.getElementById('noResults');
+
+        let currentGlossaryData = [];
+
+        // --- Navigation ---
+        document.querySelectorAll('.glossary-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const glossaryKey = card.dataset.glossary;
+                loadGlossary(glossaryKey);
+                selectionScreen.classList.add('hidden');
+                glossaryScreen.classList.remove('hidden');
+            });
+        });
+
+        backBtn.addEventListener('click', () => {
+            selectionScreen.classList.remove('hidden');
+            glossaryScreen.classList.add('hidden');
+            searchInput.value = '';
+        });
+
+        // --- Glossary Loading and Display ---
+        function loadGlossary(key) {
+            const glossary = glossaryData[key];
+            glossaryTitle.textContent = glossary.title;
+            currentGlossaryData = Object.entries(glossary.terms).map(([term, definition]) => ({ term, definition })).sort((a, b) => a.term.localeCompare(b.term));
+            
+            generateAZFilter(currentGlossaryData);
+            displayResults(currentGlossaryData);
+        }
+
+        function displayResults(data) {
+            resultsList.innerHTML = '';
+            if (data.length === 0) {
+                noResults.classList.remove('hidden');
+                resultsList.classList.add('hidden');
+            } else {
+                noResults.classList.add('hidden');
+                resultsList.classList.remove('hidden');
+                data.forEach(({ term, definition }) => {
+                    const item = document.createElement('div');
+                    item.className = 'py-4';
+                    item.innerHTML = `
+                        <dt class="text-lg font-semibold text-gray-900">${term}</dt>
+                        <dd class="mt-1 text-base text-gray-600">${definition}</dd>
+                    `;
+                    resultsList.appendChild(item);
+                });
+            }
+        }
+        
+        // --- Filtering and Searching ---
+        function generateAZFilter(data) {
+            azFilter.innerHTML = '';
+            const alphabet = [...new Set(data.map(item => item.term[0].toUpperCase()))].sort();
+            
+            const allButton = document.createElement('button');
+            allButton.className = 'az-btn p-2 min-w-[32px] font-medium text-sm text-blue-600 bg-blue-100 rounded-md';
+            allButton.textContent = 'All';
+            allButton.addEventListener('click', () => {
+                document.querySelectorAll('.az-btn').forEach(btn => btn.classList.remove('bg-blue-600', 'text-white'));
+                allButton.classList.add('bg-blue-600', 'text-white');
+                searchInput.value = '';
+                displayResults(currentGlossaryData);
+            });
+            azFilter.appendChild(allButton);
+
+            alphabet.forEach(letter => {
+                const button = document.createElement('button');
+                button.className = 'az-btn p-2 min-w-[32px] font-medium text-sm text-gray-600 hover:bg-gray-200 rounded-md';
+                button.textContent = letter;
+                button.addEventListener('click', () => {
+                    document.querySelectorAll('.az-btn').forEach(btn => btn.classList.remove('bg-blue-600', 'text-white'));
+                    button.classList.add('bg-blue-600', 'text-white');
+                    searchInput.value = '';
+                    const filtered = currentGlossaryData.filter(item => item.term.toUpperCase().startsWith(letter));
+                    displayResults(filtered);
+                });
+                azFilter.appendChild(button);
+            });
+        }
+        
+        searchInput.addEventListener('input', (e) => {
+            document.querySelectorAll('.az-btn').forEach(btn => btn.classList.remove('bg-blue-600', 'text-white'));
+            const searchTerm = e.target.value.toLowerCase();
+            const filtered = currentGlossaryData.filter(item => 
+                item.term.toLowerCase().includes(searchTerm) || 
+                item.definition.toLowerCase().includes(searchTerm)
+            );
+            displayResults(filtered);
+        });
+    });
+    </script>
+</body>
+</html>
